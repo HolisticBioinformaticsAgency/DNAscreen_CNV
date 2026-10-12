@@ -1,105 +1,102 @@
 # DNAscreen_CNV
 
-Scripts for the PhD thesis:
+[DNA Screen](https://www.nature.com/articles/s44360-025-00020-x) was a population genomic screening study [1]. It sequenced 10,263 participants with a nine-gene targeted short-read panel covering Hereditary Breast and Ovarian Cancer (*BRCA1*, *BRCA2*, *PALB2*), Lynch syndrome (*MLH1*, *MSH2*, *MSH6*) and Familial Hypercholesterolaemia (*LDLR*, *APOB*, *PCSK9*). This repository holds the code used to detect germline CNVs in the 9,012 BAMs from participants who consented to extended research use, and to resolve their breakpoints with targeted long-read sequencing.
 
-> **Detection of Germline Copy Number Variation in a Small Targeted-Sequencing Panel: Application for Population Genomic Screening**
-> Zhu Jun (Joshua) Law, School of Translational Medicine, Monash University (2026)
+> **Releases.** `v1.1-genomebiology` is the version described in the manuscript and is laid out below. `v1.0-thesis` is the earlier version cited in the PhD thesis (Law, Monash University, 2026), organised by thesis aim (`Aim_1_scripts/`–`Aim_3_scripts/`). See [CHANGELOG.md](CHANGELOG.md) for the differences.
 
-DNA Screen was a pilot population genomic screening study. It sequenced 10,263 participants with a nine-gene targeted short-read panel covering Hereditary Breast and Ovarian Cancer (*BRCA1*, *BRCA2*, *PALB2*), Lynch syndrome (*MLH1*, *MSH2*, *MSH6*) and Familial Hypercholesterolaemia (*LDLR*, *APOB*, *PCSK9*). The original study reported SNVs and indels only. This project tested whether germline copy number variants (CNVs) can be detected reliably in the 9,012 BAMs from participants who consented to further research.
+## Repository layout
 
-## Thesis aims and repository layout
+Folders follow the order of the manuscript's Methods.
 
-The thesis hypothesis was that clinically relevant CNVs can be detected from the DNA Screen panel using an optimised read depth-based framework, and that targeted long-read sequencing can resolve their breakpoints and orientation well enough to improve clinical interpretation. Each aim has its own folder, matching a results chapter of the thesis:
-
-| Folder | Thesis aim | Methods | Results chapter |
-|---|---|---|---|
-| [`Aim_1_scripts/`](Aim_1_scripts/) | **Aim 1.** Evaluate VS-CNV for CNV detection in DNA Screen, and build an aCGH-validated truth set | §2.2 | Chapter 3: Evaluation of VS-CNV in the DNA Screen panel |
-| [`Aim_2_scripts/`](Aim_2_scripts/) | **Aim 2.** Benchmark alternative read depth-based CNV callers, and build an optimised CNV detection framework | §2.3 | Chapter 4: An optimised CNV detection framework for DNA Screen |
-| [`Aim_3_scripts/`](Aim_3_scripts/) | **Aim 3.** Use targeted long-read sequencing (ONT and PacBio) to resolve breakpoints and duplication orientation | §2.4 | Chapter 5: Targeted long-read sequencing of DNA Screen CNVs |
-
-The tables below list scripts in the order of the thesis Methods (Chapter 2), with the section that cites each one.
+| Folder | Methods subsection | Figures / tables |
+|---|---|---|
+| [`vscnv_calling/`](vscnv_calling/) | Read-depth-based CNV calling with VS-CNV | Fig 1 |
+| [`outlier_detection/`](outlier_detection/) | Outlier BAM detection | — |
+| [`simulations/`](simulations/) | Simulation-based threshold determination | — |
+| [`acgh_validation/`](acgh_validation/) | Selection of candidates and orthogonal validation by aCGH | Fig 1, Table S1 |
+| [`caller_benchmarking/`](caller_benchmarking/) | Benchmarking of germline CNV callers | Fig 2 |
+| [`cnv_framework/`](cnv_framework/) | An optimised per-run, multi-caller detection framework | Fig 3, Fig S54 |
+| [`long_read_processing/`](long_read_processing/) | Targeted long-read sequencing | — |
+| [`breakpoint_resolution/`](breakpoint_resolution/) | Manual breakpoint resolution | Fig 4, Table 1 |
 
 ---
 
-## Aim 1: Evaluation of VS-CNV (Chapter 3)
+### `vscnv_calling/`
 
-VS-CNV (VarSeq v2.6.0) was run per sequencing run (32 runs) at "Very High Sensitivity". In-silico single-exon CNVs and ClinVar pathogenic/likely pathogenic (PLP) CNVs were simulated to measure recall and to derive filtering thresholds. Prioritised calls were then validated by aCGH. Result: 10 confirmed CNVs, giving a truth set of 10 CNV-positive and 64 likely copy-neutral BAMs.
+VS-CNV (VarSeq v2.6.0) was run per sequencing run on all 9,012 BAMs at "Very High Sensitivity". Calling was done in the VarSeq GUI, so the scripts here process its exports.
 
-| Section | Step | Script(s) |
-|---|---|---|
-| 2.2.2 | Collate VS-CNV CNV- and BAM-level exports into a per-BAM, per-CNV table | [`vscnv_output_processing/summarise_CNVs.ipynb`](Aim_1_scripts/vscnv_output_processing/summarise_CNVs.ipynb) |
-| 2.2.2 | Raw p < 0.05 filter, Benjamini–Hochberg adjustment, metric distributions | [`plots_on_vscnv_output/master_processing_real_data.R`](Aim_1_scripts/plots_on_vscnv_output/master_processing_real_data.R) |
-| 2.2.2 | Z-score vs read-ratio scatter plot of all retained calls | [`plots_on_vscnv_output/z_score_rr_scatter_plot.R`](Aim_1_scripts/plots_on_vscnv_output/z_score_rr_scatter_plot.R) |
-| 2.2.3 | Distribution of CNV calls per BAM | [`outlier_detection/summary_of_samples.R`](Aim_1_scripts/outlier_detection/summary_of_samples.R) |
-| 2.2.3 | RPKM-normalised exon read depth → Pearson correlation → MDS | [`outlier_detection/correlation_matrix.R`](Aim_1_scripts/outlier_detection/correlation_matrix.R) |
-| 2.2.3 | DBSCAN outlier BAM detection (minPts = 5, run-specific ε from the 5-NN elbow) | [`outlier_detection/automated_outlier_detection.R`](Aim_1_scripts/outlier_detection/automated_outlier_detection.R) |
-| 2.2.4 | Exon read depths via ExomeDepth `getBamCounts`, cached as RData | [`PCA_ReadDepth/iterate_RD_all_runs.R`](Aim_1_scripts/PCA_ReadDepth/iterate_RD_all_runs.R) |
-| 2.2.4 | PCA of normalised read depth, coloured by run | [`PCA_ReadDepth/PCA_RD_BAMS_diff_runs_gradient.R`](Aim_1_scripts/PCA_ReadDepth/PCA_RD_BAMS_diff_runs_gradient.R) |
-| 2.2.5 | K-means on mean PC1/PC2 per run to choose cluster-representative runs for simulation | [`PCA_ReadDepth/mean_pca_find_distinct_runs.R`](Aim_1_scripts/PCA_ReadDepth/mean_pca_find_distinct_runs.R) |
-| 2.2.6 | Single-exon CNV simulation (CN = 0–4, 165 exons) by read up/down-sampling; re-simulation of missed events | [`exon_sims/singleexon_sims/master_script/`](Aim_1_scripts/exon_sims/singleexon_sims/master_script/): `simulation_singlereg_master.sh`, `simulation_singlereg_missed_master.sh`, `simulation_repeat_cn{0..4}.sh` |
-| 2.2.7 | ClinVar PLP CNV simulation (533 deletions at CN = 1, 88 duplications at CN = 3, in 1,582 BAMs from runs 6, 13, 14, 18, 29, 33) | [`exon_sims/clinvar_sims/master_script/`](Aim_1_scripts/exon_sims/clinvar_sims/master_script/): `simulation_multiregion_master_clinvar.sh`, `simulation_multiregion_missed_master_clinvar.sh` |
-| 2.2.8 | Match VS-CNV calls on simulated BAMs to simulated regions; compute recall | [`vscnv_output_processing/collating_sim_CNV_singlereg.ipynb`](Aim_1_scripts/vscnv_output_processing/collating_sim_CNV_singlereg.ipynb), [`collating_sim_CNV_clinvar.ipynb`](Aim_1_scripts/vscnv_output_processing/collating_sim_CNV_clinvar.ipynb) |
-| 2.2.8 | Simulation summaries and plots | [`simulation_cnv_plots/master_processing_singleexon_sims.R`](Aim_1_scripts/simulation_cnv_plots/master_processing_singleexon_sims.R), [`master_processing_clinvar_sims.R`](Aim_1_scripts/simulation_cnv_plots/master_processing_clinvar_sims.R) |
-| 2.2.8 | Percentage of exonic overlap for missed ClinVar CNVs | [`simulation_cnv_plots/clinvar_cnvs_exon_percentage_overlap_analysis.R`](Aim_1_scripts/simulation_cnv_plots/clinvar_cnvs_exon_percentage_overlap_analysis.R) |
-| 2.2.9 | Apply simulation-derived z-score and read-ratio thresholds to real calls | [`plots_on_vscnv_output/clinvar_naive_cnvs_volcano_plots.R`](Aim_1_scripts/plots_on_vscnv_output/clinvar_naive_cnvs_volcano_plots.R) |
-| 2.2.9, 2.2.10 | Selection of calls for aCGH; z-score and read ratio of aCGH-confirmed vs unsupported calls (AUROC, Wilson CIs) | [`plots_on_vscnv_output/compare_metrics_with_acgh_confirmation.R`](Aim_1_scripts/plots_on_vscnv_output/compare_metrics_with_acgh_confirmation.R) |
-| — | Shared helpers and supplementary plots | [`plots_on_vscnv_output/functions_for_processing_sim_real_calls.R`](Aim_1_scripts/plots_on_vscnv_output/functions_for_processing_sim_real_calls.R), [`summary_of_cnv_calls.R`](Aim_1_scripts/plots_on_vscnv_output/summary_of_cnv_calls.R), [`per_exon_RD_distribution.R`](Aim_1_scripts/plots_on_vscnv_output/per_exon_RD_distribution.R) |
+| Script | Step |
+|---|---|
+| [`summarise_CNVs.ipynb`](vscnv_calling/summarise_CNVs.ipynb) | Collate VS-CNV CNV- and BAM-level exports into a per-BAM, per-CNV table |
+| [`master_processing_real_data.R`](vscnv_calling/master_processing_real_data.R) | Raw p < 0.05 filter, Benjamini–Hochberg adjustment, metric distributions |
+| [`z_score_rr_scatter_plot.R`](vscnv_calling/z_score_rr_scatter_plot.R) | Z-score vs read-ratio scatter plot of retained calls |
+| [`summary_of_cnv_calls.R`](vscnv_calling/summary_of_cnv_calls.R), [`functions_for_processing_sim_real_calls.R`](vscnv_calling/functions_for_processing_sim_real_calls.R) | Call summaries; helpers shared with `simulations/` |
 
-The ClinVar PLP input files named in §2.2.7 (`clinvar_plp_cn1.bed`, `clinvar_plp_cn3.bed`) are not included in this repository. Scripts under `deprecated_scripts/` or with `_deprecated`/`_old` suffixes are earlier versions kept for reference; they were not used for the thesis results.
+### `outlier_detection/`
 
----
+| Script | Step |
+|---|---|
+| [`correlation_matrix.R`](outlier_detection/correlation_matrix.R) | RPKM-normalised exon read depth → pairwise Pearson correlation within each run → MDS of 1 − *r* |
+| [`automated_outlier_detection.R`](outlier_detection/automated_outlier_detection.R) | DBSCAN (minPts = 5, run-specific ε from the 5th-nearest-neighbour distance elbow); flagged BAMs are excluded downstream |
+| [`summary_of_samples.R`](outlier_detection/summary_of_samples.R) | Distribution of CNV calls per BAM |
 
-## Aim 2: Optimised CNV detection framework (Chapter 4)
+### `simulations/`
 
-Eleven germline CNV callers plus VS-CNV were benchmarked on the truth set. DECoN gave the highest recall and ClearCNV the highest precision. Both were built into a per-run framework that combines caller concordance with checks on exon-level read depth, read ratio and VAF. Applied to the full dataset, the framework found 12 high-confidence CNVs, which were then clinically curated to ACMG/ClinGen standards.
+| Folder / script | Step |
+|---|---|
+| [`run_selection/`](simulations/run_selection/) | Exon read depths via ExomeDepth `getBamCounts` (`iterate_RD_all_runs.R`); PCA of normalised read depth (`PCA_RD_BAMS_diff_runs_gradient.R`); K-means (Hartigan–Wong) on per-run mean PC1/PC2, then two runs nearest each centroid (`mean_pca_find_distinct_runs.R`) |
+| [`clinvar_spike_in/`](simulations/clinvar_spike_in/) | Spike-in of 621 ClinVar P/LP CNVs at CN = 1 or CN = 3 by read up/down-sampling with samtools/bedtools. Entry points are `simulation_multiregion_master_clinvar.sh` and `simulation_multiregion_missed_master_clinvar.sh` (re-simulation of missed events in a different BAM) |
+| [`analysis/collating_sim_CNV_clinvar.ipynb`](simulations/analysis/collating_sim_CNV_clinvar.ipynb) | Match VS-CNV calls on simulated BAMs to the simulated regions (≥ 1 bp overlap); compute recall |
+| [`analysis/master_processing_clinvar_sims.R`](simulations/analysis/master_processing_clinvar_sims.R), [`clinvar_cnvs_exon_percentage_overlap_analysis.R`](simulations/analysis/clinvar_cnvs_exon_percentage_overlap_analysis.R) | Recall summaries; exonic overlap of missed vs recalled CNVs |
+| [`analysis/clinvar_naive_cnvs_volcano_plots.R`](simulations/analysis/clinvar_naive_cnvs_volcano_plots.R) | Min/max z-score and read ratio of recalled simulated CNVs, applied as filtering thresholds to the real VS-CNV calls |
 
-### [`CNVbenchmarkeR2/`](Aim_2_scripts/CNVbenchmarkeR2/): caller benchmarking (§2.3.1–2.3.4)
+The ClinVar input BEDs (`clinvar_plp_cn1.bed`, `clinvar_plp_cn3.bed`) are not included.
 
-This is a modified copy of [CNVbenchmarkeR2](https://github.com/jpuntomarcos/CNVbenchmarkeR2) (Munté et al., 2024). Per-tool wrappers and parameters are in [`tools/`](Aim_2_scripts/CNVbenchmarkeR2/tools/): ClearCNV, GATK-gCNV (`germlineCNVcaller`), Atlas-CNV, Cobalt, ClinCNV, CNVkit, VisCap, DECoN, panelcn.MOPS, ExomeDepth, CODEX2 (CoNVaDING is included but could not be run on the HPC). Run it with `runBenchmark.sh` / `runBenchmark.R`, configured through `datasets.yaml` and `tools.yaml`.
+### `acgh_validation/`
 
-| Section | Step | Script(s) in `Rscripts/` |
-|---|---|---|
-| 2.3.1 | Classify calls as true/false positive (≥ 20% exon overlap, ≥ 50% of called exons concordant with aCGH); recall/precision with Wilson CIs | [`assign_acgh_concordance_and_check_nonvs_cnv.R`](Aim_2_scripts/CNVbenchmarkeR2/Rscripts/assign_acgh_concordance_and_check_nonvs_cnv.R) |
-| 2.3.1 | Jitter plot of z-scaled per-tool quality metrics | [`jitter_plot.R`](Aim_2_scripts/CNVbenchmarkeR2/Rscripts/jitter_plot.R) |
-| 2.3.2 | Shared and unique per-run DECoN/ClearCNV calls (Venn) | [`per_run_decon_clearcnv_venn.R`](Aim_2_scripts/CNVbenchmarkeR2/Rscripts/per_run_decon_clearcnv_venn.R) |
-| 2.3.3–2.3.4 | Read depth, read ratio and VAF of true vs false positive DECoN calls; manual-inspection decision tree | [`optimized_framework_calls.R`](Aim_2_scripts/CNVbenchmarkeR2/Rscripts/optimized_framework_calls.R) |
-| 2.3.3 | Exon-level read-ratio + VAF (Wilson CI) plots per call | [`plot_rr_with_vaf.R`](Aim_2_scripts/CNVbenchmarkeR2/Rscripts/plot_rr_with_vaf.R) |
-| — | Shared helpers | [`util_functions_for_tool_cnvcalls.R`](Aim_2_scripts/CNVbenchmarkeR2/Rscripts/util_functions_for_tool_cnvcalls.R) |
+| Script | Step |
+|---|---|
+| [`compare_metrics_with_acgh_confirmation.R`](acgh_validation/compare_metrics_with_acgh_confirmation.R) | Selection of calls sent for aCGH; z-score vs read-ratio scatter of aCGH-confirmed, unsupported and inconclusive calls with threshold annotations; AUROC of each metric (Fig 1) |
 
-The other scripts in `Rscripts/` (`*_hgsa.R`, `*_run31.R`, `*_archived.R`, the violin and accuracy plots) are exploratory or conference analyses and were not cited in the thesis.
+Array design, hybridisation and interpretation in Agilent CytoGenomics v5.4 were done outside this repository.
 
-### [`Optimized_CNV_Detection_Pipeline/`](Aim_2_scripts/Optimized_CNV_Detection_Pipeline/): the framework (§2.3.2, §2.3.5)
+### `caller_benchmarking/`
 
-This is a Nextflow DSL2 pipeline ([`main.nf`](Aim_2_scripts/Optimized_CNV_Detection_Pipeline/main.nf), [`nextflow.config`](Aim_2_scripts/Optimized_CNV_Detection_Pipeline/nextflow.config)) that runs the framework described in §2.3.5 and Figure 4.7 on each sequencing run:
+[`CNVbenchmarkeR2/`](caller_benchmarking/CNVbenchmarkeR2/) is a modified copy of [CNVbenchmarkeR2](https://github.com/jpuntomarcos/CNVbenchmarkeR2) (Munté et al. [2]). Wrappers and default parameters for the eleven benchmarked callers are in [`tools/`](caller_benchmarking/CNVbenchmarkeR2/tools/): ClearCNV, GATK-gCNV (`germlineCNVcaller`), Atlas-CNV, Cobalt, ClinCNV, CNVkit, VisCap, DECoN, panelcn.MOPS, ExomeDepth and CODEX2. Run it with `runBenchmark.sh` / `runBenchmark.R`, configured through `datasets.yaml` and `tools.yaml`.
 
-1. Outlier BAM removal (ExomeDepth counts → RPKM correlation → MDS → DBSCAN; §2.2.3)
-2. Per-run CNV calling with DECoN and ClearCNV ([`decon/decon_params_nf.yaml`](Aim_2_scripts/Optimized_CNV_Detection_Pipeline/decon/decon_params_nf.yaml), [`clearCNV/clearCNV_params_nf.yaml`](Aim_2_scripts/Optimized_CNV_Detection_Pipeline/clearCNV/clearCNV_params_nf.yaml))
+> **Note on CoNVaDING.** CoNVaDING is part of the upstream CNVbenchmarkeR2 framework but was dropped from this benchmark. Its Perl-based implementation and legacy dependencies caused unresolved conflicts within the high-performance computing (HPC) environment. Its wrapper has been removed; `convading: false` stays in `tools.yaml` because `runBenchmark.R` reads that key.
+
+| Script in [`analysis/`](caller_benchmarking/analysis/) | Step |
+|---|---|
+| [`generate_all_sample_validated_results.R`](caller_benchmarking/analysis/generate_all_sample_validated_results.R) | Build the aCGH truth-set file used as CNVbenchmarkeR2's validated results (`examples/final_validated_run_val_samples.tsv`). The file itself contains participant IDs and results, so it is not distributed |
+| [`assign_acgh_concordance_and_check_nonvs_cnv.R`](caller_benchmarking/analysis/assign_acgh_concordance_and_check_nonvs_cnv.R) | Classify each caller's calls as true/false positive (≥ 50% of called exons overlapping an aCGH-confirmed CNV by ≥ 20% of exon length) |
+| [`overlap_calls_from_tools_and_vscnv.R`](caller_benchmarking/analysis/overlap_calls_from_tools_and_vscnv.R) | Harmonise output tables from all callers (including per-run and validation-set VS-CNV calls), annotate genes, and overlap with aCGH-confirmed CNVs |
+| [`check_cnvcalls_from_failed_samples.R`](caller_benchmarking/analysis/check_cnvcalls_from_failed_samples.R) | Flag per-run DECoN, ClearCNV and GATK-gCNV calls made in samples that failed sequencing QC |
+| [`jitter_plot.R`](caller_benchmarking/analysis/jitter_plot.R) | Z-scaled confidence metrics per caller; recall and precision with 95% Wilson CIs (Fig 2) |
+| [`util_functions_for_tool_cnvcalls.R`](caller_benchmarking/analysis/util_functions_for_tool_cnvcalls.R) | Shared helpers |
+
+### `cnv_framework/`
+
+A Nextflow DSL2 pipeline ([`main.nf`](cnv_framework/main.nf), [`nextflow.config`](cnv_framework/nextflow.config)) that runs the framework on each sequencing run:
+
+1. Outlier BAM removal (ExomeDepth counts → RPKM correlation → MDS → DBSCAN)
+2. Per-run CNV calling with DECoN and ClearCNV, using default parameters ([`decon/decon_params_nf.yaml`](cnv_framework/decon/decon_params_nf.yaml), [`clearCNV/clearCNV_params_nf.yaml`](cnv_framework/clearCNV/clearCNV_params_nf.yaml))
 3. Preliminary filter: DECoN Bayes factor ≥ 10; mean read depth ≥ 100 for single-exon calls
-4. Caller concordance: calls sharing ≥ 50% of exons are high confidence; the rest go to manual inspection
-5. Read-ratio and VAF decision tree for single-caller calls (§2.3.4, Figure 2.5)
+4. Caller concordance: calls sharing ≥ 50% of exons are high confidence; the rest go to step 5
+5. Read-depth, read-ratio and VAF decision tree for single-caller calls (Fig S54)
 
-Usage, samplesheet format and outputs are documented in the [pipeline README](Aim_2_scripts/Optimized_CNV_Detection_Pipeline/README.md).
+All thresholds are parameters in `nextflow.config`. Usage, samplesheet format and outputs are in the [pipeline README](cnv_framework/README.md). [`scripts/`](cnv_framework/scripts/) holds the stand-alone analyses behind the framework design: the DECoN/ClearCNV Venn diagram (`per_run_decon_clearcnv_venn.R`), true- vs false-positive read depth, read ratio and VAF (`optimized_framework_calls.R`), and per-call read-ratio/VAF plots (`plot_rr_with_vaf.R`).
 
----
+### `long_read_processing/`
 
-## Aim 3: Targeted long-read sequencing (Chapter 5)
+| Folder | Step |
+|---|---|
+| [`ont/round1/`](long_read_processing/ont/round1/), [`ont/round2/`](long_read_processing/ont/round2/) | ONT POD5 → Dorado v1.2.0 basecalling, demultiplexing (custom barcodes, both ends) and GRCh38 alignment; read-group tagging; deduplication and read filtering (Q ≥ 10, MAPQ ≥ 20; `dedup_clean_from_coordsorted.sh`); QC (`multiqc.sh`, `per_barcode_hsmetrics.sh`, `summary_hsmetrics.R`). Two sequencing rounds; `round2/sync_remaining_pod5.sh` fetches the second batch of POD5s. |
+| [`pacbio/`](long_read_processing/pacbio/) | PacBio HiFiTargetEnrichment Snakemake workflow (lima → pbmarkdups → pbmm2), then FASTQ conversion and realignment to GRCh38 with minimap2 (`minimap2_align.sh`) so that deletion-spanning alignments are not missed. QC: `multiqc.sh`, `hsmetrics.sh`, `percentage_covered.sh`. See its [README](long_read_processing/pacbio/README.MD). |
 
-Samples carrying the 12 high-confidence CNVs were enriched with a custom hybridisation panel and sequenced on ONT PromethION 2 (R10.4.1) and PacBio Vega. Breakpoints were resolved to single-base-pair resolution by manually inspecting split reads in IGV. This confirmed two VUS duplications as tandem, so they were reclassified as pathogenic.
+### `breakpoint_resolution/`
 
-| Section | Step | Script(s) |
-|---|---|---|
-| 2.4.2 | ONT: Dorado basecalling and demultiplexing, read-group tagging, duplicate marking, per-barcode HsMetrics, MultiQC (two sequencing rounds) | [`ont_demultiplexing_round1/`](Aim_3_scripts/ont_demultiplexing_round1/), [`ont_demultiplexing_round2/`](Aim_3_scripts/ont_demultiplexing_round2/) |
-| 2.4.2 | PacBio: HiFiTargetEnrichment Snakemake workflow, modified to realign with minimap2 instead of pbmm2 | [`pacbio_demultiplexing/workflow_HiFiTargetEnrichment/`](Aim_3_scripts/pacbio_demultiplexing/workflow_HiFiTargetEnrichment/) (see its [README](Aim_3_scripts/pacbio_demultiplexing/workflow_HiFiTargetEnrichment/README.MD)) |
-| 2.4.2 | QC metrics: read length, Phred quality, % target bases ≥ 100X | `multiqc.sh` (in each processing folder above) |
-| 2.4.2 | SV calling with Sniffles2, CuteSV, SVIM, DeBreak (default parameters) | [`ont_pacbio_sv_callers/{sniffles,cutesv,svim,debreak}/*_loop.sh`](Aim_3_scripts/ont_pacbio_sv_callers/) (`*_round2.sh` for the second ONT round) |
-| 2.4.2 | Concordance of SV calls with aCGH-confirmed CNVs (same type, same chromosome, ≥ 1 bp overlap) | [`ont_pacbio_sv_callers/master_table.py`](Aim_3_scripts/ont_pacbio_sv_callers/master_table.py), [`SV_tool_recall_with_acgh.R`](Aim_3_scripts/SV_tool_recall_with_acgh.R) |
-| 2.4.3 | Count reads supporting each manually resolved junction sequence | [`check_supporting_reads.sh`](Aim_3_scripts/check_supporting_reads.sh) |
-| 2.4.5 | Total absolute breakpoint offset of SV-caller calls vs manually resolved breakpoints | [`ont_pacbio_sv_callers/{sniffles,cutesv,svim,debreak}/compare_*_cnv.py`](Aim_3_scripts/ont_pacbio_sv_callers/) |
-| 2.4.5 | Offset plot per BAM and platform | [`script_for_offset_plotting.R`](Aim_3_scripts/script_for_offset_plotting.R) |
-| Ch. 5 | Short-read vs long-read CNV interval comparison with exon/transcript track | [`breakpoint_uncertainty.R`](Aim_3_scripts/breakpoint_uncertainty.R) |
-| — | Helpers: VCF → BED filtering, per-call read support, call-threshold exploration | [`ont_pacbio_sv_callers/filter_vcfs_to_bed.py`](Aim_3_scripts/ont_pacbio_sv_callers/filter_vcfs_to_bed.py), [`read_support_for_vcf_calls.py`](Aim_3_scripts/ont_pacbio_sv_callers/read_support_for_vcf_calls.py), [`find_zero_call_thresholds.py`](Aim_3_scripts/ont_pacbio_sv_callers/find_zero_call_thresholds.py), [`find_shared_calls_bc1001_bc1099.py`](Aim_3_scripts/ont_pacbio_sv_callers/find_shared_calls_bc1001_bc1099.py) |
-
-Manual breakpoint resolution in IGV (§2.4.3) and clinical re-curation (§2.4.4) were done by hand and have no scripts.
+Breakpoints were resolved by manually inspecting split reads in IGV; there is no script. The procedure is described in [`breakpoint_resolution/README.md`](breakpoint_resolution/README.md).
 
 ---
 
@@ -107,21 +104,30 @@ Manual breakpoint resolution in IGV (§2.4.3) and clinical re-curation (§2.4.4)
 
 | Tool | Version | Used in |
 |---|---|---|
-| VarSeq / VS-CNV | 2.6.0 | Aim 1, benchmarking |
-| R | 4.2.3 | Aims 1–3 |
-| Python | 3.9.23 | Aims 1, 3 |
-| samtools / bedtools | 1.19.3 / 2.31.1 | CNV simulation, read support |
-| ExomeDepth | 1.1.17 | Read counts, benchmarking |
-| dbscan (R) | 1.2 | Outlier detection |
-| DECoN / ClearCNV | 2.0.1 / 0.306 | Framework |
-| VariantAnnotation (R) | 1.44.1 | VAF extraction |
-| Nextflow | 24.04.3 | Framework pipeline |
-| Dorado | 1.2.0 | ONT basecalling |
-| minimap2, Sniffles2, CuteSV, SVIM, DeBreak | see thesis Fig. 2.6 | Aim 3 |
-| MultiQC / Picard | 1.23 / 2.19.0 | Long-read QC |
-| IGV | 2.19.8 | Manual breakpoint inspection |
+| VarSeq / VS-CNV | 2.6.0 | `vscnv_calling/`, benchmarking |
+| R | 4.2.3 | most analyses |
+| Python | 3.9.23 | `vscnv_calling/`, `simulations/` |
+| samtools / bedtools | 1.19.3 / 2.31.1 | simulations, long-read filtering |
+| ExomeDepth | 1.1.17 | read counts, benchmarking |
+| dbscan (R) | 1.2 | outlier detection |
+| CNVbenchmarkeR2 | modified copy | benchmarking |
+| ClearCNV / GATK-gCNV / Atlas-CNV / Cobalt / ClinCNV / CNVkit / VisCap / DECoN / panelcn.MOPS / CODEX2 | 0.306 / 4.6.1.0 / v0 / 0.7.3 / 1.18.3 / 0.9.9 / 0.8 / 2.0.1 / 1.26.0 / 1.3.0 | benchmarking |
+| Nextflow | 24.04.3 (DSL2) | `cnv_framework/` |
+| Dorado | 1.2.0 | ONT processing |
+| lima / pbmarkdups / pbmm2 / minimap2 | 2.7.1 / 1.2.0 / 1.17.0 / 2.28 | PacBio processing |
+| MultiQC / Picard | 1.23 / 2.19.0 | long-read QC |
+| IGV | 2.19.8 | breakpoint resolution |
 
-Versions for the other benchmarked callers are listed in thesis Table 2.2. Most scripts were written for SLURM on the Monash M3 HPC cluster and contain hard-coded paths, which will need editing before use elsewhere.
+Most scripts were written for SLURM on the Monash M3 HPC cluster and contain hard-coded or placeholder (`/path/to/...`) paths that need editing before use elsewhere. Participant data, including sample IDs and truth-set tables, are not included; see the manuscript's *Availability of data and materials* statement. Participant identifiers in code comments have been redacted (`DNSxxxxxx`).
+
+## References
+
+1. Lacaze P, Tiller J, Brotchie A, Nguyen-Dumont T, Steen J, Belluoccio D, *et al.* Feasibility and outcomes of the DNA Screen nationwide adult genomic screening pilot. *Nature Health* 2026;1(1):90–98. https://doi.org/10.1038/s44360-025-00020-x
+2. Munté E, Roca C, Del Valle J, Feliubadaló L, Pineda M, Gel B, *et al.* Detection of germline CNVs from gene panel data: benchmarking the state of the art. *Briefings in Bioinformatics* 2025;26(1):bbae645. https://doi.org/10.1093/bib/bbae645
+
+## Citation
+
+If you use this code, please cite the manuscript and the archived release (see [CITATION.cff](CITATION.cff)).
 
 ## License
 

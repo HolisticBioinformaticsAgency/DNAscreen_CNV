@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below, together with the associated manuscript."
+title: "DNAscreen_CNV: germline CNV detection from a targeted short-read panel and long-read breakpoint resolution in DNA Screen"
+type: software
+authors:
+  - family-names: Law
+    given-names: Zhu Jun
+    affiliation: "Clinical Genomics, School of Translational Medicine, Monash University"
+version: "1.1-genomebiology"
+license: MIT
+repository-code: "https://github.com/HolisticBioinformaticsAgency/DNAscreen_CNV"
+keywords:
+  - copy number variants
+  - population genomic screening
+  - targeted sequencing
+  - long-read sequencing
+  - breakpoint resolution
