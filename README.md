@@ -71,7 +71,7 @@ Array design, hybridisation and interpretation in Agilent CytoGenomics v5.4 were
 | [`generate_all_sample_validated_results.R`](caller_benchmarking/analysis/generate_all_sample_validated_results.R) | Build the aCGH truth-set file used as CNVbenchmarkeR2's validated results (`examples/final_validated_run_val_samples.tsv`). The file itself contains participant IDs and results, so it is not distributed |
 | [`assign_acgh_concordance_and_check_nonvs_cnv.R`](caller_benchmarking/analysis/assign_acgh_concordance_and_check_nonvs_cnv.R) | Classify each caller's calls as true/false positive (≥ 50% of called exons overlapping an aCGH-confirmed CNV by ≥ 20% of exon length) |
 | [`overlap_calls_from_tools_and_vscnv.R`](caller_benchmarking/analysis/overlap_calls_from_tools_and_vscnv.R) | Harmonise output tables from all callers (including per-run and validation-set VS-CNV calls), annotate genes, and overlap with aCGH-confirmed CNVs |
-| [`check_cnvcalls_from_failed_samples.R`](caller_benchmarking/analysis/check_cnvcalls_from_failed_samples.R) | Flag per-run DECoN, ClearCNV and GATK-gCNV calls made in samples that failed sequencing QC |
+| [`check_cnvcalls_from_failed_samples.R`](caller_benchmarking/analysis/check_cnvcalls_from_failed_samples.R) | Flag per-run DECoN and ClearCNV calls made in samples that failed sequencing QC |
 | [`jitter_plot.R`](caller_benchmarking/analysis/jitter_plot.R) | Z-scaled confidence metrics per caller; recall and precision with 95% Wilson CIs (Fig 2) |
 | [`util_functions_for_tool_cnvcalls.R`](caller_benchmarking/analysis/util_functions_for_tool_cnvcalls.R) | Shared helpers |
 

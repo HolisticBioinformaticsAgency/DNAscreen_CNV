@@ -23,7 +23,6 @@ check_failed <- function(cnv_df, failed_df) {
 # Apply to each tool
 decon_with_failed    <- check_failed(perrun_decon_calls, failed_samples)
 clearcnv_with_failed <- check_failed(perrun_clearcnv_calls, failed_samples)
-gatk_with_failed     <- check_failed(perrun_gatk_calls, failed_samples)
 
 # ---- Summaries ----
 cat("DeCON failed CNV calls:\n")
@@ -31,6 +30,3 @@ print(decon_with_failed %>% filter(FailedSample == TRUE))
 
 cat("ClearCNV failed CNV calls:\n")
 print(clearcnv_with_failed %>% filter(FailedSample == TRUE))
-
-cat("GATK failed CNV calls:\n")
-print(gatk_with_failed %>% filter(FailedSample == TRUE))
