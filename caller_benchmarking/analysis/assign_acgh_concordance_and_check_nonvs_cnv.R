@@ -9,7 +9,7 @@ library(tidyr)
 
 ## Make sure vscnv_reorder_perrun is created from overlap_calls_from_tools_and_vscnv.R
 # validated_res <- read.csv("/path/to/project/Aim_1/CNV_calling/cnvbenchmarker/CNVbenchmarkeR2_test/examples/final_validated_run_val_samples.tsv", sep = "\t")
-validated_res <- read.csv("/path/to/project/Aim_1/Validations/acgh_validation_status_files/acgh_round_one_res_for_candidate_cnvs_dan.csv")
+validated_res <- read.csv("/path/to/project/acgh_validation/acgh_validation_status_files/acgh_round_one_res_for_candidate_cnvs_dan.csv")
 
 ## omitting the maybe, likely and "a" because they are CNV calls that Dan cannot be certain if
 ## concordant or discordant.

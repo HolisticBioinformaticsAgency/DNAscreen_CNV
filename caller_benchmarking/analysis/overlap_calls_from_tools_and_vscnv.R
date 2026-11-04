@@ -8,13 +8,10 @@ library(plotly)
 library(rlang)
 library(GenomicRanges)
 
-dir <- "/path/to/project/Aim_1/CNV_calling/cnvbenchmarker/CNVbenchmarkeR2_test/output"
-directory_bam <- "/path/to/project/Aim_1/Validations/bam_and_vcf"
-directory_vcf <- "/path/to/project/Aim_1/Validations/bam_and_vcf"
+dir <- "/path/to/project/cnvbenchmarker/CNVbenchmarkeR2/output_val_sample"
+directory_bam <- "/path/to/project/acgh_validation/bam_and_vcf"
+directory_vcf <- "/path/to/project/acgh_validation/bam_and_vcf"
 
-# dir <- "/path/to/project/Aim_1/CNV_calling/cnvbenchmarker/CNVbenchmarkeR2_test/output_run10"
-# directory_bam <- "/path/to/project/Aim_1/CNV_calling/exome_depth/bams_run31"
-# directory_vcf <- "/path/to/project/Aim_1/CNV_calling/VarSeq_CNV/vcfs_run31"
 
 # List all files in the directory with the extension '*.bam'
 bam_files <- list.files(directory_bam, pattern = ".bam$", full.names = TRUE)
