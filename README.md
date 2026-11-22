@@ -15,9 +15,10 @@ Folders follow the order of the manuscript's Methods.
 | [`simulations/`](simulations/) | Simulation-based threshold determination | — |
 | [`acgh_validation/`](acgh_validation/) | Selection of candidates and orthogonal validation by aCGH | Fig 1, Table S1 |
 | [`caller_benchmarking/`](caller_benchmarking/) | Benchmarking of germline CNV callers | Fig 2 |
-| [`cnv_framework/`](cnv_framework/) | An optimised per-run, multi-caller detection framework | Fig 3, Fig S54 |
+| [`cnv_framework/`](cnv_framework/) | An optimised per-run, multi-caller detection framework | Fig 3 |
 | [`long_read_processing/`](long_read_processing/) | Targeted long-read sequencing | — |
-| [`breakpoint_resolution/`](breakpoint_resolution/) | Manual breakpoint resolution | Fig 4, Table 1 |
+| [`breakpoint_resolution/`](breakpoint_resolution/) | Manual breakpoint resolution | Fig 4, Fig 5, Table 1, Fig S1, Fig S2 |
+| [`figures/`](figures/) | — | Fig 1–4 |
 
 ---
 
@@ -83,7 +84,7 @@ A Nextflow DSL2 pipeline ([`main.nf`](cnv_framework/main.nf), [`nextflow.config`
 2. Per-run CNV calling with DECoN and ClearCNV, using default parameters ([`decon/decon_params_nf.yaml`](cnv_framework/decon/decon_params_nf.yaml), [`clearCNV/clearCNV_params_nf.yaml`](cnv_framework/clearCNV/clearCNV_params_nf.yaml))
 3. Preliminary filter: DECoN Bayes factor ≥ 10; mean read depth ≥ 100 for single-exon calls
 4. Caller concordance: calls sharing ≥ 50% of exons are high confidence; the rest go to step 5
-5. Read-depth, read-ratio and VAF decision tree for single-caller calls (Fig S54)
+5. Read-depth, read-ratio and VAF decision tree for single-caller calls (Fig 3)
 
 All thresholds are parameters in `nextflow.config`. Usage, samplesheet format and outputs are in the [pipeline README](cnv_framework/README.md). [`scripts/`](cnv_framework/scripts/) holds the stand-alone analyses behind the framework design: the DECoN/ClearCNV Venn diagram (`per_run_decon_clearcnv_venn.R`), true- vs false-positive read depth, read ratio and VAF (`optimized_framework_calls.R`), and per-call read-ratio/VAF plots (`plot_rr_with_vaf.R`).
 
@@ -96,7 +97,11 @@ All thresholds are parameters in `nextflow.config`. Usage, samplesheet format an
 
 ### `breakpoint_resolution/`
 
-Breakpoints were resolved by manually inspecting split reads in IGV; there is no script. The procedure is described in [`breakpoint_resolution/README.md`](breakpoint_resolution/README.md).
+Breakpoints were resolved by manually inspecting split reads in IGV. The procedure and the scripts for the junction figures and long-read checks are described in [`breakpoint_resolution/README.md`](breakpoint_resolution/README.md).
+
+### `figures/`
+
+Python scripts that draw Figures 1–4 of the manuscript: `figure1.py <VS-CNV call table> <out stem> <Table S1 csv>`, `figure2.py <caller call table> <aCGH truth table> <out stem>`, `figure3.py <out stem>`, `figure4.py <out stem>`.
 
 ---
 
