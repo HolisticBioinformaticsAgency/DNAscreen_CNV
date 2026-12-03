@@ -27,6 +27,7 @@ VS-CNV (VarSeq v2.6.0) was run per sequencing run (32 runs) at "Very High Sensit
 
 | Section | Step | Script(s) |
 |---|---|---|
+| — | BAM summary statistics for the 9,012 BAMs supplied to VS-CNV: mean target depth (mosdepth v0.3.8, deduplicated, MAPQ ≥ 20), read counts and duplication (samtools v1.19.3 flagstat), % target bases ≥ 20–500×, per-run summaries and normalised per-target depth profiles | [`bam_summary_stats/run_mosdepth_array.sh`](Aim_1_scripts/bam_summary_stats/run_mosdepth_array.sh), [`summarise_bam_depth.py`](Aim_1_scripts/bam_summary_stats/summarise_bam_depth.py) |
 | 2.2.2 | Collate VS-CNV CNV- and BAM-level exports into a per-BAM, per-CNV table | [`vscnv_output_processing/summarise_CNVs.ipynb`](Aim_1_scripts/vscnv_output_processing/summarise_CNVs.ipynb) |
 | 2.2.2 | Raw p < 0.05 filter, Benjamini–Hochberg adjustment, metric distributions | [`plots_on_vscnv_output/master_processing_real_data.R`](Aim_1_scripts/plots_on_vscnv_output/master_processing_real_data.R) |
 | 2.2.2 | Z-score vs read-ratio scatter plot of all retained calls | [`plots_on_vscnv_output/z_score_rr_scatter_plot.R`](Aim_1_scripts/plots_on_vscnv_output/z_score_rr_scatter_plot.R) |
